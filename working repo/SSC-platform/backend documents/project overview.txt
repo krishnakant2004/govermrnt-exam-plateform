@@ -1,0 +1,104 @@
+Online Government Exam Preparation Platform – Comprehensive Requirements
+
+I want to build an online platform dedicated to students preparing for competitive government exams (e.g., SSC, Railway, Banking, etc.). The platform should include the following detailed requirements:
+
+Subjects and Practice Questions: Cover all key subjects for these exams, including Quantitative Aptitude, Logical Reasoning, English Language, and General Knowledge and conduct practice or contest exam paper like scc,railway,banking etc . Provide a large bank of multiple-choice questions (MCQs) for each subject, with clear correct answers and detailed explanations. Questions should be categorized by topic and difficulty level. Include a content management system (CMS) so admins and educators can add, edit, or organize questions and study materials easily.
+
+User Roles: Support at least three roles – Admin, Educator, and Student.
+
+Admin: Can manage the entire platform, approve or remove content, oversee contests, and manage user roles and permissions. Admins also handle system settings and analytics dashboards.
+
+Educators: Can create and manage practice questions and full exams, similar to platforms like Unstop. Educators can schedule exams or contests (public or private), set time limits, assign grading, and analyze results for their cohorts or the whole user base. They can also curate course materials and track how students engage with their content.
+
+Students: Can register, set up a personal profile, practice questions, join contests, view performance analytics, follow peers, and engage socially (see details below). Students may also have roles like group leader for study groups.
+
+Contests and Competitions: Implement both global contests (open to all students) and regional or private contests (restricted by location or invitation). Contests should be either public (any registered student can join) or private (for specific groups or invitees). Each contest involves a timed exam of MCQs across relevant subjects. After a contest ends, automatically compute and display rankings and detailed performance statistics. Allow recurring contests (daily/weekly/monthly challenges) and special event contests (e.g., monthly championships).
+
+Personalized Student Profiles: Each student has a profile page (similar to LeetCode) that showcases:
+
+Current exam focus (e.g., “Preparing for SSC CGL 2025”)
+
+Progress and strengths by subject and topic
+
+Achievements and badges earned
+
+Contest history and rankings
+
+Overall performance statistics (e.g., total questions attempted, total correct answers, accuracy rates)
+
+Study activity (practice days, total study hours)
+Profiles should visually display data with charts or progress bars.
+
+Performance Analytics: Provide deep analytics to help students and educators track improvement:
+
+Accuracy per topic and subject: Show percentage of correct answers in each topic (e.g., Algebra 75%, English Grammar 82%).
+
+Improvement Trends: Graphs showing how a student’s accuracy or score has improved over time (daily/weekly/monthly).
+
+Engagement Metrics: Total questions attempted, total questions solved, total correct answers, practice streak (consecutive days practiced), and total study hours.
+
+Contest Statistics: For each contest attended, store and display the student’s rank, score, percentile, and how their rating changes. Show a timeline graph of contest ratings and ranks.
+
+Instructor Analytics: Educators can view collective performance of their students or exam cohorts, see question-wise difficulty (e.g., which questions were frequently answered incorrectly), and adjust teaching accordingly.
+
+Monetization: Initially monetize the platform through advertising. Plan for unobtrusive ad placements (e.g., banner or video ads between practice sessions or on the dashboard). Ensure ads do not disrupt learning flow. (Future monetization options like premium subscriptions or paid courses can be considered later, but for now only ads.)
+
+Technology Stack:
+
+Backend: Use Node.js for the server. You can choose either MongoDB or PostgreSQL for the database, depending on preference (both are suitable for storing user data, questions, results, etc.). Design a RESTful API (or GraphQL) to handle frontend requests.
+
+Frontend (Web): Build the web interface with React for a responsive single-page application. Ensure it’s mobile-friendly and accessible.
+
+Mobile App: Develop a companion mobile app using Flutter so students can practice on Android and iOS. The app and web frontend should share the same backend API.
+
+Third-party Integrations: (Optional) Integrate with third-party services for push notifications, in-app analytics, or ad platforms. Use secure authentication libraries (e.g., JWT) for managing user login sessions.
+
+Security and Privacy:
+
+Implement secure user authentication (e.g., password hashing, OAuth2 options). Ensure role-based access control so that students, educators, and admins can only access allowed features.
+
+Protect user data with encryption in transit (HTTPS) and at rest if needed. Comply with data privacy best practices (e.g., GDPR if applicable).
+
+Prevent cheating in contests: for example, randomize question order, time-limit exams, and log answers with timestamps. (Advanced: consider basic proctoring features or plagiarism checks for written solutions if any.)
+
+Sanitize all inputs to prevent SQL/NoSQL injection and cross-site scripting (XSS). Regularly update dependencies and monitor for vulnerabilities.
+
+Maintain student privacy: do not expose personal info on public leaderboards. Allow students to control visibility of their profiles (e.g., show/hide statistics from others).
+
+Content Management: Provide a CMS interface for admins and educators to manage all content:
+
+Organize questions by subject, topic, and exam type.
+
+Bulk import/export questions (e.g., via CSV/JSON).
+
+Tag questions with difficulty level and knowledge area.
+
+Update explanations or edit questions in place.
+
+Manage contest schedules and availability.
+
+Social Features: Encourage peer interaction and learning:
+
+Students can follow other students or educators to see their activity (e.g., when someone solves a problem or wins a contest).
+
+Create study groups or forums where students can join by interest or exam category. Groups can post challenges or share tips.
+
+Allow comments or discussions on question solutions or contest problems. Students can discuss approaches or ask doubts on each question’s page (with moderation by educators).
+
+Enable private messaging within the platform or group messaging (if feasible).
+
+Gamification: Make learning engaging with game-like elements:
+
+Award points for correct answers, streaks, and contest participation.
+
+Create badges/achievements (e.g., “Quant Master” for high scores in Quantitative Aptitude, “Consistency Champion” for practicing 7 days in a row).
+
+Display leaderboards for overall performance, subject-specific ranks, and contest winners.
+
+Implement practice streaks (consecutive days of activity) and rewards for maintaining streaks.
+
+Unlock new levels or content as students advance, keeping them motivated.
+
+Objectives and Goals
+
+The core goal of this platform is to help students practice effectively for government exams, benchmark themselves against peers, and improve their chances of success. By combining rigorous question practice, timed contests, detailed performance analytics, and social/gamification features, the platform should create a motivating and supportive learning environment.

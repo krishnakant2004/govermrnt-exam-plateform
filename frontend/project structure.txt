@@ -1,0 +1,43 @@
+exam-platform-frontend/
+├── node_modules/
+├── public/
+│   └── vite.svg
+├── src/
+│   ├── config/
+│   │   └── api.js
+│   ├── store/
+│   │   └── authStore.js
+│   ├── services/
+│   │   └── api.service.js
+│   ├── layouts/
+│   │   ├── MainLayout.jsx
+│   │   └── AuthLayout.jsx
+│   ├── pages/
+│   │   ├── auth/
+│   │   │   ├── Login.jsx
+│   │   │   └── Register.jsx
+│   │   ├── practice/
+│   │   │   ├── PracticeTopics.jsx
+│   │   │   └── PracticeSession.jsx
+│   │   ├── contests/
+│   │   │   ├── Contests.jsx
+│   │   │   ├── ContestDetail.jsx
+│   │   │   ├── ContestRoom.jsx
+│   │   │   └── ContestResults.jsx
+│   │   ├── Dashboard.jsx
+│   │   ├── Profile.jsx
+│   │   ├── Leaderboard.jsx
+│   │   └── Analytics.jsx
+│   ├── App.jsx
+│   ├── main.jsx
+│   └── index.css
+├── .env                          ← Environment variables
+├── .env.example                  ← Environment template
+├── .eslintrc.cjs                 ← ESLint config
+├── .gitignore                    ← Git ignore
+├── index.html                    ← HTML entry point
+├── package.json                  ← Dependencies & scripts
+├── postcss.config.js            ← ⭐ PostCSS config (ROOT LEVEL)
+├── tailwind.config.js           ← Tailwind config
+├── vite.config.js               ← Vite config
+└── README.md                     ← Documentation

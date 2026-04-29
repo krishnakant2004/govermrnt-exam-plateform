@@ -1,0 +1,120 @@
+Database Schema Overview
+Core Components (40+ Tables):
+1. User Management (3 tables)
+
+users - Main user accounts with role-based access (Admin, Educator, Student)
+student_profiles - Extended student data including target exam, streaks, points
+educator_profiles - Educator qualifications and statistics
+
+2. Academic Structure (5 tables)
+
+exam_types - Different exam categories (SSC, Railway, Banking)
+subjects - Main subjects (Quant, Reasoning, English, GK)
+topics - Hierarchical topic structure within subjects
+exam_type_subjects - Links subjects to exam types with weightage
+question_exam_types - Maps questions to exam types
+
+3. Questions Bank (2 tables)
+
+questions - Complete MCQ database with explanations, difficulty, tags, and statistics
+Tracks total attempts, correct attempts for adaptive difficulty
+
+4. Contests & Exams (4 tables)
+
+contests - Contest/exam configuration with timing, rules, visibility
+contest_questions - Questions mapped to contests with ordering and marks
+contest_participants - Participant registrations and results
+contest_submissions - Individual question responses with time tracking
+
+5. Performance Analytics (6 tables)
+
+practice_sessions - Track practice activity by mode and topic
+practice_submissions - Individual practice question attempts
+user_question_stats - Aggregated per-question performance
+user_subject_performance - Subject-wise accuracy and trends
+user_topic_performance - Granular topic-level strengths/weaknesses
+daily_performance - Daily activity tracking for streak and progress graphs
+
+6. Gamification (5 tables)
+
+badges - Badge definitions with criteria and rarity
+user_badges - Earned badges with progress tracking
+achievements - Milestone tracking
+user_ratings - Contest-based ELO rating system
+leaderboards - Optimized leaderboard cache for various categories
+
+7. Social Features (8 tables)
+
+user_follows - Follow system between users
+study_groups - Group creation and management
+study_group_members - Group membership with roles
+forum_posts - Discussion threads with nested replies
+forum_post_likes - Post engagement
+question_comments - Question-specific discussions
+messages - Private messaging system
+notifications - Push notification system
+
+8. Content Management (4 tables)
+
+study_materials - PDFs, videos, notes library
+user_bookmarks - Save questions for later review
+question_reports - Flag incorrect/problematic questions
+
+9. Monetization (2 tables)
+
+ad_campaigns - Ad placement and tracking
+ad_interactions - User interaction analytics
+
+10. System (2 tables)
+
+system_settings - Platform configuration
+audit_logs - Complete activity logging for security
+
+Key Design Features:
+Performance Optimizations:
+
+25+ strategic indexes on frequently queried columns
+Materialized leaderboard table for fast rankings
+Pre-computed aggregate tables for analytics
+GIN indexes for array searches (tags)
+
+Data Integrity:
+
+UUID primary keys for scalability
+Foreign key constraints with cascading deletes
+Check constraints for data validation
+Unique constraints to prevent duplicates
+Enum types for fixed value sets
+
+Automation:
+
+Triggers for updated_at timestamps
+Auto-update question statistics on submissions
+Practice streak calculation triggers
+Rating change computations
+
+Analytics Views:
+
+student_dashboard - Complete student overview
+contest_leaderboard - Real-time rankings
+question_difficulty_analysis - Adaptive difficulty insights
+
+Key Relationships:
+Users (1) ─→ (Many) Questions (creator)
+Users (1) ─→ (Many) Contest Participants
+Questions (Many) ←→ (Many) Contests (via contest_questions)
+Users (1) ─→ (1) Student/Educator Profile
+Subjects (1) ─→ (Many) Topics (hierarchical)
+Users (Many) ←→ (Many) Users (follows, messages)
+Study Groups (1) ─→ (Many) Members
+Questions (1) ─→ (Many) Comments/Reports
+Security Features:
+
+Password hashing column
+Email verification tracking
+User status management (active/suspended)
+Audit logging for compliance
+IP and user agent tracking
+Role-based access control ready
+
+This schema supports all your requirements including multi-role access, detailed analytics, social learning, gamification, and scales to millions of questions and users. The structure is normalized for data integrity while including strategic denormalization (aggregate tables) for performance.

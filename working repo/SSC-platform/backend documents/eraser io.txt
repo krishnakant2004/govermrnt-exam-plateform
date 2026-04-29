@@ -1,0 +1,1009 @@
+// ============================================
+// ER DIAGRAM CODE FOR ERASER.IO
+// Government Exam Preparation Platform
+// ============================================
+
+```entity-relationship-diagram
+
+// CORE USER MANAGEMENT
+users [icon: user] {
+  id uuid pk
+  email varchar unique
+  username varchar unique
+  password_hash varchar
+  role enum
+  status enum
+  first_name varchar
+  last_name varchar
+  phone varchar
+  profile_picture_url text
+  created_at timestamp
+  last_login_at timestamp
+}
+
+student_profiles [icon: graduation-cap] {
+  id uuid pk
+  user_id uuid fk
+  target_exam varchar
+  bio text
+  location varchar
+  total_study_hours decimal
+  practice_streak int
+  longest_streak int
+  total_points int
+  profile_visibility varchar
+}
+
+educator_profiles [icon: book-open] {
+  id uuid pk
+  user_id uuid fk
+  specialization array
+  qualification varchar
+  experience_years int
+  verified boolean
+}
+
+// ACADEMIC STRUCTURE
+exam_types [icon: award] {
+  id uuid pk
+  name varchar
+  code varchar unique
+  description text
+}
+
+subjects [icon: book] {
+  id uuid pk
+  name varchar
+  code varchar unique
+  description text
+  display_order int
+}
+
+topics [icon: list] {
+  id uuid pk
+  subject_id uuid fk
+  name varchar
+  parent_topic_id uuid fk
+  display_order int
+}
+
+exam_type_subjects [icon: link] {
+  id uuid pk
+  exam_type_id uuid fk
+  subject_id uuid fk
+  weightage decimal
+}
+
+// QUESTIONS BANK
+questions [icon: help-circle] {
+  id uuid pk
+  subject_id uuid fk
+  topic_id uuid fk
+  created_by uuid fk
+  question_text text
+  option_a text
+  option_b text
+  option_c text
+  option_d text
+  option_e text
+  correct_answer char
+  explanation text
+  difficulty enum
+  status enum
+  points int
+  tags array
+  total_attempts int
+  correct_attempts int
+}
+
+question_exam_types [icon: link] {
+  id uuid pk
+  question_id uuid fk
+  exam_type_id uuid fk
+}
+
+// CONTESTS SYSTEM
+contests [icon: trophy] {
+  id uuid pk
+  title varchar
+  description text
+  created_by uuid fk
+  exam_type_id uuid fk
+  contest_type enum
+  visibility enum
+  status enum
+  start_time timestamp
+  end_time timestamp
+  duration_minutes int
+  total_marks int
+  negative_marking boolean
+}
+
+contest_questions [icon: list-checks] {
+  id uuid pk
+  contest_id uuid fk
+  question_id uuid fk
+  question_order int
+  marks int
+  negative_marks decimal
+}
+
+contest_participants [icon: users] {
+  id uuid pk
+  contest_id uuid fk
+  user_id uuid fk
+  registered_at timestamp
+  started_at timestamp
+  submitted_at timestamp
+  total_score decimal
+  rank int
+  percentile decimal
+}
+
+contest_submissions [icon: check-circle] {
+  id uuid pk
+  contest_participant_id uuid fk
+  question_id uuid fk
+  selected_answer char
+  is_correct boolean
+  marks_obtained decimal
+  answered_at timestamp
+}
+
+// PRACTICE SYSTEM
+practice_sessions [icon: target] {
+  id uuid pk
+  user_id uuid fk
+  subject_id uuid fk
+  topic_id uuid fk
+  practice_mode enum
+  started_at timestamp
+  ended_at timestamp
+  total_questions int
+  correct_answers int
+}
+
+practice_submissions [icon: check] {
+  id uuid pk
+  practice_session_id uuid fk
+  question_id uuid fk
+  selected_answer char
+  is_correct boolean
+  time_spent_seconds int
+}
+
+// PERFORMANCE ANALYTICS
+user_subject_performance [icon: bar-chart] {
+  id uuid pk
+  user_id uuid fk
+  subject_id uuid fk
+  total_questions_attempted int
+  correct_answers int
+  accuracy_percentage decimal
+  last_practiced_at timestamp
+}
+
+user_topic_performance [icon: trending-up] {
+  id uuid pk
+  user_id uuid fk
+  topic_id uuid fk
+  total_questions_attempted int
+  correct_answers int
+  accuracy_percentage decimal
+  strength_level varchar
+}
+
+daily_performance [icon: calendar] {
+  id uuid pk
+  user_id uuid fk
+  date date
+  questions_attempted int
+  correct_answers int
+  accuracy_percentage decimal
+  study_time_minutes int
+  points_earned int
+}
+
+// GAMIFICATION
+badges [icon: award] {
+  id uuid pk
+  name varchar
+  description text
+  icon_url text
+  category varchar
+  points int
+  rarity varchar
+}
+
+user_badges [icon: star] {
+  id uuid pk
+  user_id uuid fk
+  badge_id uuid fk
+  earned_at timestamp
+  progress int
+}
+
+user_ratings [icon: trending-up] {
+  id uuid pk
+  user_id uuid fk
+  contest_id uuid fk
+  rating int
+  rating_change int
+  rank int
+}
+
+leaderboards [icon: list-ordered] {
+  id uuid pk
+  leaderboard_type varchar
+  user_id uuid fk
+  rank int
+  score decimal
+  subject_id uuid fk
+}
+
+// SOCIAL FEATURES
+user_follows [icon: user-plus] {
+  id uuid pk
+  follower_id uuid fk
+  following_id uuid fk
+  followed_at timestamp
+}
+
+study_groups [icon: users] {
+  id uuid pk
+  name varchar
+  created_by uuid fk
+  exam_type_id uuid fk
+  visibility varchar
+  max_members int
+  current_members int
+}
+
+study_group_members [icon: user-check] {
+  id uuid pk
+  group_id uuid fk
+  user_id uuid fk
+  role varchar
+  joined_at timestamp
+}
+
+forum_posts [icon: message-square] {
+  id uuid pk
+  user_id uuid fk
+  group_id uuid fk
+  question_id uuid fk
+  title varchar
+  content text
+  parent_post_id uuid fk
+  likes_count int
+}
+
+notifications [icon: bell] {
+  id uuid pk
+  user_id uuid fk
+  type enum
+  title varchar
+  message text
+  is_read boolean
+  created_at timestamp
+}
+
+// ============================================
+// RELATIONSHIPS (Eraser.io Format)
+// ============================================
+
+// User Profile Relationships (1-to-1)
+student_profiles.user_id > users.id
+educator_profiles.user_id > users.id
+
+// Academic Structure Relationships
+topics.subject_id > subjects.id
+topics.parent_topic_id > topics.id
+exam_type_subjects.exam_type_id > exam_types.id
+exam_type_subjects.subject_id > subjects.id
+
+// Question Relationships
+questions.subject_id > subjects.id
+questions.topic_id > topics.id
+questions.created_by > users.id
+question_exam_types.question_id > questions.id
+question_exam_types.exam_type_id > exam_types.id
+
+// Contest Relationships
+contests.created_by > users.id
+contests.exam_type_id > exam_types.id
+contest_questions.contest_id > contests.id
+contest_questions.question_id > questions.id
+contest_participants.contest_id > contests.id
+contest_participants.user_id > users.id
+contest_submissions.contest_participant_id > contest_participants.id
+contest_submissions.question_id > questions.id
+
+// Practice Relationships
+practice_sessions.user_id > users.id
+practice_sessions.subject_id > subjects.id
+practice_sessions.topic_id > topics.id
+practice_submissions.practice_session_id > practice_sessions.id
+practice_submissions.question_id > questions.id
+
+// Performance Analytics Relationships
+user_subject_performance.user_id > users.id
+user_subject_performance.subject_id > subjects.id
+user_topic_performance.user_id > users.id
+user_topic_performance.topic_id > topics.id
+daily_performance.user_id > users.id
+
+// Gamification Relationships
+user_badges.user_id > users.id
+user_badges.badge_id > badges.id
+user_ratings.user_id > users.id
+user_ratings.contest_id > contests.id
+leaderboards.user_id > users.id
+leaderboards.subject_id > subjects.id
+
+// Social Feature Relationships
+user_follows.follower_id > users.id
+user_follows.following_id > users.id
+study_groups.created_by > users.id
+study_groups.exam_type_id > exam_types.id
+study_group_members.group_id > study_groups.id
+study_group_members.user_id > users.id
+forum_posts.user_id > users.id
+forum_posts.group_id > study_groups.id
+forum_posts.question_id > questions.id
+forum_posts.parent_post_id > forum_posts.id
+notifications.user_id > users.id
+
+```
+
+// ============================================
+// TABLE DOCUMENTATION
+// ============================================
+
+/*
+=== DETAILED TABLE EXPLANATIONS ===
+
+1. USERS (Central Hub)
+   Purpose: Authentication and user management
+   Key Columns:
+   - id (UUID): Unique identifier, better than auto-increment for distributed systems
+   - email/username: Login credentials (unique constraints prevent duplicates)
+   - password_hash: Bcrypt encrypted (NEVER store plain passwords)
+   - role (enum): superadmin/admin/educator/student - determines permissions
+   - status (enum): active/inactive/suspended - account lifecycle
+   Why: Single source of truth for all user accounts
+   Connected to: 15+ tables (profiles, sessions, contests, etc.)
+
+2. STUDENT_PROFILES (1-to-1 with users)
+   Purpose: Student-specific data
+   Key Columns:
+   - target_exam: Which government exam they're preparing for
+   - practice_streak: Consecutive days practiced (gamification)
+   - total_points: For leaderboard ranking
+   - profile_visibility: Privacy control (public/private/friends)
+   Why: Separates student data from core user table (normalization)
+   Connection: student_profiles.user_id > users.id
+
+3. EDUCATOR_PROFILES (1-to-1 with users)
+   Purpose: Educator-specific data
+   Key Columns:
+   - specialization: Array of subjects (PostgreSQL array type)
+   - verified: Admin approval flag (trust indicator)
+   - experience_years: Credibility metric
+   Why: Different attributes than students, follows Single Responsibility Principle
+   Connection: educator_profiles.user_id > users.id
+
+4. EXAM_TYPES
+   Purpose: Different government exams (SSC, Railway, Banking)
+   Key Columns:
+   - code: Short identifier (SSC_CGL, IBPS_PO) - used in URLs/APIs
+   - name: Display name for UI
+   Why: Questions and contests are exam-specific
+   Connected to: subjects (many-to-many), contests, study_groups
+
+5. SUBJECTS
+   Purpose: Main academic subjects (Quantitative Aptitude, Reasoning, English, GK)
+   Key Columns:
+   - code: Unique identifier for programmatic access
+   - display_order: Controls UI sequence (1, 2, 3...)
+   Why: Top-level categorization for questions
+   Connected to: topics (1-to-many), questions, performance tracking
+
+6. TOPICS
+   Purpose: Sub-topics within subjects (Algebra, Percentage, Grammar)
+   Key Columns:
+   //- parent_topic_id: Self-referencing for hierarchical structure
+   - subject_id: Which subject this belongs to
+   Why: Granular categorization enables targeted practice
+   Connection: topics.subject_id > subjects.id, topics.parent_topic_id > topics.id
+
+7. EXAM_TYPE_SUBJECTS (Junction Table)
+   Purpose: Many-to-many link between exams and subjects
+   Key Columns:
+   - weightage: Percentage importance in exam (e.g., Quant 25%, English 20%)
+   Why: Same subject appears in multiple exams with different weightage
+   Connections: exam_type_subjects.exam_type_id > exam_types.id
+                exam_type_subjects.subject_id > subjects.id
+
+8. QUESTIONS (Core Content)
+   Purpose: Question bank for entire platform
+   Key Columns:
+   - question_text: The actual question
+   - option_a to option_e: Multiple choices (up to 5 options)
+   - correct_answer: Single char (A/B/C/D/E)
+   - explanation: Why answer is correct (learning aid)
+   - difficulty: easy/medium/hard (adaptive learning)
+   - status: draft/published/archived (content workflow)
+   - tags: Array for flexible categorization and search
+   - total_attempts/correct_attempts: Used to calculate difficulty dynamically
+   Why: Reusable content across practice and contests
+   Connections: questions.subject_id > subjects.id
+                questions.topic_id > topics.id
+                questions.created_by > users.id
+
+9. QUESTION_EXAM_TYPES (Junction Table)
+   Purpose: Same question can appear in multiple exams
+   Why: Avoids duplication, maintains single source of truth
+   Connections: question_exam_types.question_id > questions.id
+                question_exam_types.exam_type_id > exam_types.id
+
+10. CONTESTS
+    Purpose: Timed competitive exams
+    Key Columns:
+    - contest_type: practice/mock_test/contest/championship (different UX)
+    - visibility: public/private/restricted (access control)
+    - status: draft/scheduled/ongoing/completed (lifecycle management)
+    - start_time/end_time: Contest window (timezone aware)
+    - negative_marking: Boolean flag for penalty system
+    Why: Competitive element drives engagement
+    Connections: contests.created_by > users.id
+                 contests.exam_type_id > exam_types.id
+
+11. CONTEST_QUESTIONS (Junction with attributes)
+    Purpose: Which questions in which order with custom scoring
+    Key Columns:
+    - question_order: Sequence (or randomized)
+    - marks: Points for this specific question in this contest
+    - negative_marks: Custom penalty per question
+    Why: Same question can have different marks in different contests
+    Connections: contest_questions.contest_id > contests.id
+                 contest_questions.question_id > questions.id
+
+12. CONTEST_PARTICIPANTS (Registration & Results)
+    Purpose: Who registered and their final results
+    Key Columns:
+    - started_at/submitted_at: Time tracking (for late submissions)
+    - total_score: Final calculated score
+    - rank: Position after all submissions (calculated)
+    - percentile: Performance relative to all participants
+    Why: Separates registration from individual answers
+    Connections: contest_participants.contest_id > contests.id
+                 contest_participants.user_id > users.id
+
+13. CONTEST_SUBMISSIONS (Individual Answers)
+    Purpose: Each answer given by participant
+    Key Columns:
+    - selected_answer: What student chose
+    - is_correct: Validated against question.correct_answer
+    - marks_obtained: With negative marking applied
+    Why: Detailed tracking for analytics and review
+    Connection: contest_submissions.contest_participant_id > contest_participants.id
+                contest_submissions.question_id > questions.id
+
+14. PRACTICE_SESSIONS
+    Purpose: Non-competitive practice rounds
+    Key Columns:
+    - practice_mode: topic_wise/random/difficulty_based (different algorithms)
+    - ended_at: NULL means session still active
+    Why: Practice separate from contests (no ranking pressure)
+    Connections: practice_sessions.user_id > users.id
+                 practice_sessions.subject_id > subjects.id
+                 practice_sessions.topic_id > topics.id
+
+15. PRACTICE_SUBMISSIONS
+    Purpose: Answers during practice
+    Key Columns:
+    - time_spent_seconds: How long on this question (learning analytics)
+    - is_correct: Immediate feedback
+    Why: Track practice performance without contest pressure
+    Connections: practice_submissions.practice_session_id > practice_sessions.id
+                 practice_submissions.question_id > questions.id
+
+16. USER_SUBJECT_PERFORMANCE (Aggregated Cache)
+    Purpose: Pre-computed subject-level stats
+    Key Columns:
+    - accuracy_percentage: Calculated as (correct/total) * 100
+    - total_questions_attempted: Volume metric
+    Why: Avoid expensive JOINs, fast dashboard loading
+    Connections: user_subject_performance.user_id > users.id
+                 user_subject_performance.subject_id > subjects.id
+
+17. USER_TOPIC_PERFORMANCE (Granular Cache)
+    Purpose: Pre-computed topic-level stats
+    Key Columns:
+    - strength_level: weak/moderate/strong/expert (derived)
+    - accuracy_percentage: Topic mastery
+    Why: Identify weak areas for targeted practice
+    Connections: user_topic_performance.user_id > users.id
+                 user_topic_performance.topic_id > topics.id
+
+18. DAILY_PERFORMANCE (Time Series Data)
+    Purpose: Day-by-day activity log
+    Key Columns:
+    - date: Specific calendar day
+    - questions_attempted: Daily volume
+    - study_time_minutes: Engagement metric
+    - points_earned: Gamification
+    Why: Progress trends, streak calculation, charts
+    Connection: daily_performance.user_id > users.id
+
+19. BADGES (Achievement Definitions)
+    Purpose: Gamification rewards catalog
+    Key Columns:
+    - category: achievement/streak/contest/subject (different types)
+    - rarity: common/rare/epic/legendary (motivation hierarchy)
+    - points: Reward value for leaderboard
+    Why: Intrinsic motivation through achievements
+    Connected to: user_badges (many-to-many)
+
+20. USER_BADGES (Earned Achievements)
+    Purpose: Track which users earned which badges
+    Key Columns:
+    - earned_at: Achievement timestamp
+    - progress: For progressive badges (0-100%)
+    Why: Many-to-many relationship with timestamp
+    Connections: user_badges.user_id > users.id
+                 user_badges.badge_id > badges.id
+
+21. USER_RATINGS (ELO System)
+    Purpose: Contest-based skill rating (like chess ELO)
+    Key Columns:
+    - rating: Current skill level
+    - rating_change: +/- from this contest
+    Why: More accurate than just points (considers opponent strength)
+    Connections: user_ratings.user_id > users.id
+                 user_ratings.contest_id > contests.id
+
+22. LEADERBOARDS (Materialized Rankings)
+    Purpose: Pre-computed rankings for fast display
+    Key Columns:
+    - leaderboard_type: overall/subject/monthly/weekly
+    - rank: Position (updated periodically)
+    Why: Avoid expensive ORDER BY queries on large datasets
+    Connections: leaderboards.user_id > users.id
+                 leaderboards.subject_id > subjects.id
+
+23. USER_FOLLOWS (Social Graph)
+    Purpose: Follow other users (social learning)
+    Key Columns:
+    - follower_id: Who is following
+    - following_id: Who is being followed
+    Why: See others' progress, competitive motivation
+    Connections: user_follows.follower_id > users.id
+                 user_follows.following_id > users.id
+    Note: Self-referencing table
+
+24. STUDY_GROUPS
+    Purpose: Collaborative learning communities
+    Key Columns:
+    - visibility: public/private/invite_only (access control)
+    - max_members: Capacity limit
+    - current_members: Cached count (avoid COUNT queries)
+    Why: Peer learning and support
+    Connections: study_groups.created_by > users.id
+                 study_groups.exam_type_id > exam_types.id
+
+25. STUDY_GROUP_MEMBERS (Membership)
+    Purpose: Many-to-many with roles
+    Key Columns:
+    - role: admin/moderator/member (permissions)
+    - joined_at: Membership date
+    Why: Group permissions and management
+    Connections: study_group_members.group_id > study_groups.id
+                 study_group_members.user_id > users.id
+
+26. FORUM_POSTS (Discussions)
+    Purpose: Questions, discussions, doubt clearing
+    Key Columns:
+    - parent_post_id: For threaded replies (self-referencing)
+    - group_id: Optional (can be group-specific or public)
+    - question_id: Optional (discuss specific question)
+    - likes_count: Engagement metric (cached)
+    Why: Community interaction and help
+    Connections: forum_posts.user_id > users.id
+                 forum_posts.group_id > study_groups.id
+                 forum_posts.question_id > questions.id
+                 forum_posts.parent_post_id > forum_posts.id
+
+27. NOTIFICATIONS
+    Purpose: User alerts and engagement
+    Key Columns:
+    - type: contest_reminder/badge_earned/etc (enum for frontend handling)
+    - is_read: Track read status
+    - link: Deep link for navigation
+    Why: Re-engagement and timely updates
+    Connection: notifications.user_id > users.id
+
+=== RELATIONSHIP PATTERNS ===
+
+1. ONE-TO-ONE (users ↔ profiles)
+   Why: Different user types, extends base user
+   Pattern: Inheritance/Specialization
+
+2. ONE-TO-MANY (subject → topics)
+   Why: Hierarchical categorization
+   Pattern: Parent-Child
+
+3. MANY-TO-MANY (questions ↔ exam_types)
+   Why: Flexible association, content reuse
+   Pattern: Junction table
+
+4. MANY-TO-MANY WITH ATTRIBUTES (contests ↔ questions)
+   Why: Need custom data per relationship
+   Pattern: Junction table with extra columns
+
+5. SELF-REFERENCING (topics, forum_posts, user_follows)
+   Why: Hierarchical or graph structures
+   Pattern: parent_id foreign key to same table
+
+=== DESIGN DECISIONS ===
+
+✓ UUIDs over INT: Distributed system ready, no ID exposure
+✓ ENUMs for fixed values: Type safety, prevents invalid data
+✓ Timestamps everywhere: Audit trail, analytics
+✓ Soft deletes (status): Data retention, undo capability
+✓ Denormalization (caches): Performance over normalization
+✓ Arrays for tags: Flexible categorization
+✓ Materialized views: Pre-computed expensive queries
+
+=== DATA FLOW EXAMPLE ===
+
+Student Takes Contest:
+1. User logs in (users table)
+2. Views contests (contests + contest_questions)
+3. Registers (contest_participants created)
+4. Takes test (contest_submissions inserted for each answer)
+5. Submits (contest_participants updated with score/rank)
+6. View results (contest_submissions + questions for review)
+7. Performance cached (user_subject_performance updated)
+8. Badge check (user_badges if milestone reached)
+9. Notification sent (notifications created)
+
+This structure supports:
+✓ 100K+ concurrent users
+✓ Millions of questions
+✓ Real-time leaderboards
+✓ Complex analytics
+✓ Social features
+✓ Gamification
+*/
+=== CORE TABLES ===
+
+1. USERS
+Purpose: Central table for all user accounts
+Key Columns:
+- id: Primary key (UUID for security)
+- email/username: Login credentials (unique)
+- password_hash: Bcrypt encrypted password
+- role: admin/educator/student (access control)
+- status: active/inactive/suspended (account state)
+Why: Single source of truth for authentication
+
+2. STUDENT_PROFILES
+Purpose: Extended data for student users
+Key Columns:
+- target_exam: Which exam they're preparing for
+- practice_streak: Consecutive days practiced (gamification)
+- total_points: Accumulated points (leaderboard)
+- profile_visibility: Privacy control
+Why: Separate from users for data normalization
+Connection: 1-to-1 with users (user_id FK)
+
+3. EDUCATOR_PROFILES
+Purpose: Extended data for educators
+Key Columns:
+- specialization: Array of subjects they teach
+- verified: Admin-approved educator
+- experience_years: Credibility indicator
+Why: Different attributes than students
+Connection: 1-to-1 with users (user_id FK)
+
+=== ACADEMIC STRUCTURE ===
+
+4. EXAM_TYPES
+Purpose: Different government exams (SSC, Railway, Banking)
+Key Columns:
+- code: Short identifier (SSC_CGL, IBPS_PO)
+- name: Display name
+Why: Questions and contests are exam-specific
+Connection: Many-to-Many with subjects via exam_type_subjects
+
+5. SUBJECTS
+Purpose: Main subjects (Quant, Reasoning, English, GK)
+Key Columns:
+- code: Unique identifier
+- display_order: UI ordering
+Why: Questions are categorized by subject
+Connection: Has many topics, questions
+
+6. TOPICS
+Purpose: Sub-topics within subjects (Algebra, Percentage)
+Key Columns:
+- parent_topic_id: For hierarchical topics
+- subject_id: Belongs to which subject
+Why: Granular question categorization
+Connection: Belongs to subject, can be parent/child
+
+7. EXAM_TYPE_SUBJECTS
+Purpose: Link table for exam types and subjects
+Key Columns:
+- weightage: Importance in that exam (%)
+Why: Many-to-many relationship resolver
+Connection: Links exam_types and subjects
+
+=== QUESTIONS SYSTEM ===
+
+8. QUESTIONS
+Purpose: Question bank for practice and contests
+Key Columns:
+- question_text: The actual question
+- option_a to option_e: Multiple choice options
+- correct_answer: Right answer (A/B/C/D/E)
+- explanation: Why this is correct
+- difficulty: easy/medium/hard (adaptive learning)
+- status: draft/published/archived (workflow)
+- tags: Array for searching/filtering
+- total_attempts/correct_attempts: Analytics
+Why: Core content of the platform
+Connection: Belongs to subject, topic, created by user
+
+9. QUESTION_EXAM_TYPES
+Purpose: Link questions to multiple exam types
+Why: Same question can appear in different exams
+Connection: Many-to-many resolver
+
+=== CONTESTS ===
+
+10. CONTESTS
+Purpose: Timed competitive exams
+Key Columns:
+- contest_type: practice/mock_test/contest/championship
+- visibility: public/private/restricted (access control)
+- status: draft/scheduled/ongoing/completed (lifecycle)
+- start_time/end_time: Contest window
+- duration_minutes: How long students get
+- negative_marking: Penalty for wrong answers
+Why: Competitive learning and benchmarking
+Connection: Created by user, contains questions, has participants
+
+11. CONTEST_QUESTIONS
+Purpose: Which questions are in which contest
+Key Columns:
+- question_order: Sequence in contest
+- marks: Points for this question
+- negative_marks: Penalty if wrong
+Why: Many-to-many with custom attributes
+Connection: Links contests and questions
+
+12. CONTEST_PARTICIPANTS
+Purpose: Student registration and results
+Key Columns:
+- started_at/submitted_at: Time tracking
+- total_score: Final score
+- rank: Position in leaderboard
+- percentile: Performance relative to others
+Why: Track who took contest and their performance
+Connection: Links users and contests, has submissions
+
+13. CONTEST_SUBMISSIONS
+Purpose: Individual answers in contest
+Key Columns:
+- selected_answer: What student chose
+- is_correct: Validation result
+- marks_obtained: Points earned
+Why: Detailed answer tracking for analytics
+Connection: Belongs to contest_participant and question
+
+=== PRACTICE SYSTEM ===
+
+14. PRACTICE_SESSIONS
+Purpose: Non-competitive practice rounds
+Key Columns:
+- practice_mode: topic_wise/random/difficulty_based
+- ended_at: Session completion time
+- correct_answers: Performance metric
+Why: Separate from contests (no ranking)
+Connection: User practices questions from subject/topic
+
+15. PRACTICE_SUBMISSIONS
+Purpose: Answers in practice sessions
+Key Columns:
+- time_spent_seconds: Speed tracking
+- is_correct: Immediate feedback
+Why: Track practice performance
+Connection: Belongs to practice_session and question
+
+=== PERFORMANCE ANALYTICS ===
+
+16. USER_SUBJECT_PERFORMANCE
+Purpose: Aggregated performance by subject
+Key Columns:
+- accuracy_percentage: Success rate
+- total_questions_attempted: Volume metric
+Why: Quick subject-wise analytics (no joins needed)
+Connection: Links users and subjects
+
+17. USER_TOPIC_PERFORMANCE
+Purpose: Granular topic-level performance
+Key Columns:
+- strength_level: weak/moderate/strong (computed)
+- accuracy_percentage: Topic mastery
+Why: Identify weak areas for targeted practice
+Connection: Links users and topics
+
+18. DAILY_PERFORMANCE
+Purpose: Day-by-day activity tracking
+Key Columns:
+- date: Specific day
+- questions_attempted: Daily volume
+- study_time_minutes: Time invested
+- points_earned: Daily points
+Why: Progress trends and streak calculation
+Connection: User's daily activity log
+
+=== GAMIFICATION ===
+
+19. BADGES
+Purpose: Achievement definitions
+Key Columns:
+- category: achievement/streak/contest/subject
+- rarity: common/rare/epic/legendary
+- points: Reward value
+Why: Motivate users through achievements
+Connection: Many users can earn same badge
+
+20. USER_BADGES
+Purpose: Which users earned which badges
+Key Columns:
+- earned_at: When achievement unlocked
+- progress: For progressive badges (0-100)
+Why: Track user achievements
+Connection: Links users and badges (many-to-many)
+
+21. USER_RATINGS
+Purpose: Contest-based ELO rating system
+Key Columns:
+- rating: Current ELO score
+- rating_change: How it changed this contest
+Why: Skill-based ranking beyond just scores
+Connection: User's rating history per contest
+
+22. LEADERBOARDS
+Purpose: Materialized rankings for performance
+Key Columns:
+- leaderboard_type: overall/subject/monthly/weekly
+- rank: Position
+- score: Total points
+Why: Pre-computed for fast loading
+Connection: Cached user rankings
+
+=== SOCIAL FEATURES ===
+
+23. USER_FOLLOWS
+Purpose: Follow other students/educators
+Key Columns:
+- follower_id: Who is following
+- following_id: Who is being followed
+Why: Social learning and motivation
+Connection: Self-referencing users table
+
+24. STUDY_GROUPS
+Purpose: Collaborative study communities
+Key Columns:
+- visibility: public/private/invite_only
+- max_members: Capacity limit
+- current_members: Count for validation
+Why: Group learning and peer support
+Connection: Created by user, has members
+
+25. STUDY_GROUP_MEMBERS
+Purpose: Group membership
+Key Columns:
+- role: admin/moderator/member (permissions)
+- joined_at: Membership date
+Why: Many-to-many with roles
+Connection: Links users and study_groups
+
+26. FORUM_POSTS
+Purpose: Discussion threads
+Key Columns:
+- parent_post_id: For threaded replies
+- group_id: Optional group discussion
+- question_id: Optional question discussion
+- likes_count: Engagement metric
+Why: Community interaction and doubt clearing
+Connection: Created by user, optionally in group/about question
+
+27. NOTIFICATIONS
+Purpose: User alerts and updates
+Key Columns:
+- type: contest_reminder/badge_earned/etc (enum)
+- is_read: Read status
+- link: Where to navigate
+Why: Keep users engaged with platform
+Connection: Sent to specific user
+
+=== KEY RELATIONSHIPS EXPLAINED ===
+
+1. USER → PROFILES (1-to-1)
+Why: Different user types need different attributes
+Pattern: Inheritance/Subtyping
+
+2. SUBJECTS → TOPICS (1-to-Many)
+Why: Topics are subdivisions of subjects
+Pattern: Hierarchical structure
+
+3. QUESTIONS → SUBJECTS/TOPICS (Many-to-1)
+Why: Questions belong to academic categories
+Pattern: Classification
+
+4. QUESTIONS ↔ EXAM_TYPES (Many-to-Many)
+Why: Same question can appear in multiple exams
+Pattern: Association table (question_exam_types)
+
+5. CONTESTS ↔ QUESTIONS (Many-to-Many)
+Why: Contests contain multiple questions, questions reusable
+Pattern: Association with attributes (contest_questions)
+
+6. USERS ↔ CONTESTS (Many-to-Many via contest_participants)
+Why: Many users take many contests
+Pattern: Participation with results
+
+7. CONTEST_PARTICIPANTS → CONTEST_SUBMISSIONS (1-to-Many)
+Why: Each participation has multiple answer submissions
+Pattern: Detail records
+
+8. USERS → PRACTICE_SESSIONS → PRACTICE_SUBMISSIONS
+Why: Track practice separately from contests
+Pattern: Session-based tracking
+
+9. USERS ↔ BADGES (Many-to-Many via user_badges)
+Why: Users can earn multiple badges, badges earned by many
+Pattern: Achievement tracking
+
+10. USERS ↔ USERS (Self-referencing via user_follows)
+Why: Users follow other users
+Pattern: Social graph
+
+=== DESIGN PRINCIPLES ===
+
+1. NORMALIZATION: Minimize data redundancy
+   - Separate tables for different entities
+   - Junction tables for many-to-many
+
+2. DENORMALIZATION: Performance optimization
+   - Aggregated tables (user_subject_performance)
+   - Materialized views (leaderboards)
+   - Counter caches (total_attempts, likes_count)
+
+3. SOFT DELETES: Data preservation
+   - Status fields instead of physical deletion
+   - Archived states for audit trails
+
+4. TIMESTAMPS: Audit trails
+   - created_at: When record created
+   - updated_at: Last modification
+   - Activity tracking (last_login_at, last_practiced_at)
+
+5. SCALABILITY: Future-proof design
+   - UUIDs for distributed systems
+   - JSON/Array fields for flexibility
+   - Separate tables for high-volume data
+
+This ER model supports:
+✓ Multi-tenant (multiple user roles)
+✓ High performance (denormalized analytics)
+✓ Scalability (partitionable by user/date)
+✓ Flexibility (extensible structure)
+✓ Analytics (comprehensive tracking)
+*/
